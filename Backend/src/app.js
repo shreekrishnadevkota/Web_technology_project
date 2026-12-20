@@ -9,6 +9,9 @@ import orderRoutes from "./routes/orderRoutes.js";
 import customOrderRoutes from "./routes/customOrderRoutes.js";
 
 const app = express();
+const isProd = process.env.NODE_ENV === 'production';
+
+app.set("trust proxy", 1);
 
 const allowedOrigins = [
   "http://localhost:5173",

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../axios/axios";
+import api from "../axios/axios.ts";
 import { EyeIcon, EyeOffIcon } from "../component/Icons";
 
 function Auth() {
@@ -99,6 +99,7 @@ function Auth() {
 
       if (error.response) {
         setError(error.response.data.message || "Something went wrong.");
+        // console.log(error)
       } else {
         setError("Cannot connect to the server.");
       }

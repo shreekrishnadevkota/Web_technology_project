@@ -2,7 +2,6 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 
-
 // REGISTER
 
 export const register = async (req, res) => {
@@ -55,7 +54,6 @@ export const register = async (req, res) => {
   }
 };
 
-
 // LOGIN
 
 export const login = async (req, res) => {
@@ -79,10 +77,7 @@ export const login = async (req, res) => {
     }
 
     // Check password
-    const passwordMatch = await bcrypt.compare(
-      password,
-      user.password
-    );
+    const passwordMatch = await bcrypt.compare(password, user.password);
 
     if (!passwordMatch) {
       return res.status(401).json({
@@ -98,14 +93,17 @@ export const login = async (req, res) => {
       process.env.JWT_SECRET,
       {
         expiresIn: "7d",
-      }
+      },
     );
+
+    const isProd =
+  !!process.env.CLIENT_URL && !process.env.CLIENT_URL.includes("localhost");
 
     // Store token in HTTP-only cookie
     res.cookie("token", token, {
       httpOnly: true,
-      secure: false,
-      sameSite: "lax",
+      secure: isProd, // true on HTTPS (production)
+      sameSite: isProd ? "none" : "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
@@ -128,7 +126,6 @@ export const login = async (req, res) => {
   }
 };
 
-
 // LOGOUT
 
 export const logout = (req, res) => {
@@ -143,13 +140,11 @@ export const logout = (req, res) => {
   });
 };
 
-
 // GET CURRENT USER
 
 export const getMe = async (req, res) => {
   try {
-    const user = await User.findById(req.user.userId)
-      .select("-password");
+    const user = await User.findById(req.user.userId).select("-password");
 
     if (!user) {
       return res.status(404).json({
@@ -168,7 +163,6 @@ export const getMe = async (req, res) => {
     });
   }
 };
-
 
 // SWITCH BUYER / SELLER (one-click toggle)
 export const switchRole = async (req, res) => {
@@ -208,7 +202,6 @@ export const switchRole = async (req, res) => {
     });
   }
 };
-
 
 // ONE-TIME SELLER REGISTRATION
 export const becomeSeller = async (req, res) => {
@@ -256,7 +249,6 @@ export const becomeSeller = async (req, res) => {
   }
 };
 
-
 // UPDATE SELLER SETTINGS (e.g. toggle custom print acceptance, FR-07)
 
 export const updateSellerProfile = async (req, res) => {
@@ -301,7 +293,6 @@ export const updateSellerProfile = async (req, res) => {
   }
 };
 
-
 // LIST SELLERS ACCEPTING CUSTOM PRINT ORDERS
 export const getCustomPrintSellers = async (req, res) => {
   try {
@@ -316,7 +307,6 @@ export const getCustomPrintSellers = async (req, res) => {
     res.status(500).json({ message: "Failed to fetch sellers" });
   }
 };
-
 
 // EDIT PROFILE
 
@@ -337,7 +327,7 @@ export const updateProfile = async (req, res) => {
       {
         new: true,
         runValidators: true,
-      }
+      },
     ).select("-password");
 
     if (!user) {
@@ -350,7 +340,6 @@ export const updateProfile = async (req, res) => {
       message: "Profile updated successfully",
       user,
     });
-
   } catch (error) {
     console.log(error);
 
